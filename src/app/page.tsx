@@ -1,5 +1,5 @@
-import Image from "next/image";
-
+"use client";
+import { ThemeSwitch } from "@/components/layout/themeSwitch";
 export default function Home() {
   return (
     <div className="bg-card border border-border rounded-xl p-6">
@@ -10,6 +10,7 @@ export default function Home() {
       <span className="text-primary text-2xl font-bold">
         24 días
       </span>
+      <ThemeSwitch />
     </div>
   );
 }
