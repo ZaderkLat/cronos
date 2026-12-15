@@ -4,7 +4,7 @@ import "./globals.css";
 import {
   ThemeProvider
 
-} from "./provider/theme-provider";
+} from "../provider/theme-provider";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
 
     >
-      <body className="min-h-full flex flex-col">
+      <body className="h-full w-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}
         </ThemeProvider>
