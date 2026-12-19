@@ -14,7 +14,7 @@ import Link from "next/dist/client/link";
 export default function MainPage() {
     const logo = "/logo.png";
     return (
-        <div className="min-h-full flex flex-col items-center justify-center gap-4">
+        <div className="min-h-full flex flex-col items-center justify-center gap-4 ">
             <Card className="lg:w-100 sm:w-8/10 h-auto">
                 <CardHeader>
                     <CardTitle>

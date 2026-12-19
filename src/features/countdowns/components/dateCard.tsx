@@ -45,7 +45,7 @@ export function DateCard({ event }: DateCardProps) {
             <CardHeader>
                 <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1">
-                        <CardTitle className="font-bold">
+                        <CardTitle className="font-bold ">
                             {event.title}
                         </CardTitle>
 
@@ -62,14 +62,6 @@ export function DateCard({ event }: DateCardProps) {
                             variant="ghost"
                             size="icon"
                         >
-                            <CalendarDays className="size-6 text-foreground" />
-                        </Button>
-
-                        <Button
-                            className="h-6 w-6 transition-transform hover:-translate-y-0.5 hover:bg-transparent active:bg-transparent"
-                            variant="ghost"
-                            size="icon"
-                        >
                             <Trash className="size-6 text-destructive" />
                         </Button>
 
@@ -79,6 +71,13 @@ export function DateCard({ event }: DateCardProps) {
                             size="icon"
                         >
                             <SquarePen className="size-6 text-cronos" />
+                        </Button>
+                        <Button
+                            className="h-6 w-6 transition-transform hover:-translate-y-0.5 hover:bg-transparent active:bg-transparent"
+                            variant="ghost"
+                            size="icon"
+                        >
+                            <CalendarDays className="size-6 text-foreground" />
                         </Button>
                     </div>
                 </div>

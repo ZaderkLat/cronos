@@ -1,6 +1,6 @@
 import { DateCardList } from "@/features/countdowns/components/dateCardList";
 import type { CountdownEvent } from "@/features/countdowns/types/event";
-
+import { ThemeSwitch } from "@/components/layout/themeSwitch";
 const events: CountdownEvent[] = [
     {
         id: "1",
@@ -23,15 +23,15 @@ const events: CountdownEvent[] = [
         eventDate: "2027-12-01",
         eventTime: "08:00",
     },
+
 ];
 
 export default function DashboardPage() {
     return (
         <main className="space-y-6 p-6">
-            <h1 className="text-2xl font-bold">
+            <h1 className="text-2xl font-bold text-cronos">
                 Mis eventos
             </h1>
-
             <DateCardList events={events} />
         </main>
     );

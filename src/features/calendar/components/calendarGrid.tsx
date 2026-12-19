@@ -1,0 +1,101 @@
+
+import type { CountdownEvent } from "@/features/countdowns/types/event";
+import { getDateKey } from "../utils/calendar";
+
+interface CalendarGridProps {
+    days: Date[];
+    currentMonth: number;
+    selectedDate: Date;
+    today: Date;
+    events: CountdownEvent[];
+    onSelectDate: (date: Date) => void;
+}
+
+const weekdays = ["L", "M", "X", "J", "V", "S", "D"];
+
+const eventColors = [
+    "bg-cronos",
+    "bg-turquoise",
+    "bg-amber",
+];
+
+export function CalendarGrid({
+    days,
+    currentMonth,
+    selectedDate,
+    today,
+    events,
+    onSelectDate,
+}: CalendarGridProps) {
+    const eventDates = new Set(
+        events.map((event) => event.eventDate)
+    );
+
+    return (
+        <div className="space-y-3">
+            <div className="grid grid-cols-7">
+                {weekdays.map((day) => (
+                    <div
+                        key={day}
+                        className="text-center text-sm font-medium text-muted-foreground"
+                    >
+                        {day}
+                    </div>
+                ))}
+            </div>
+
+            <div className="grid grid-cols-7 gap-y-2">
+                {days.map((day) => {
+                    const dateKey = getDateKey(day);
+                    const isSelected =
+                        dateKey === getDateKey(selectedDate);
+
+                    const isToday =
+                        dateKey === getDateKey(today);
+
+                    const isCurrentMonth =
+                        day.getMonth() === currentMonth;
+
+                    const hasEvents = eventDates.has(dateKey);
+
+                    const dayEvents = events.filter(
+                        (event) => event.eventDate === dateKey
+                    );
+
+                    return (
+                        <button
+                            key={dateKey}
+                            onClick={() => onSelectDate(day)}
+                            aria-label={`${day.getDate()} de ${day.toLocaleString("es-CR", { month: "long" })}`}
+                            aria-pressed={isSelected}
+                            className="flex flex-col items-center gap-1 py-1"
+                        >
+                            <span
+                                className={`
+                                    size-9 flex items-center justify-center
+                                    rounded-full text-sm transition-colors
+                                    ${!isCurrentMonth ? "text-muted-foreground/40" : ""}
+                                    ${isSelected ? "bg-cronos text-white font-semibold" : ""}
+                                    ${isToday && !isSelected ? "border border-cronos text-cronos font-semibold" : ""}
+                                    ${!isSelected && !isToday ? "hover:bg-accent" : ""}
+                                `}
+                            >
+                                {day.getDate()}
+                            </span>
+
+                            <span className="flex gap-1 h-1">
+                                {hasEvents &&
+                                    dayEvents.slice(0, 3).map((_, index) => (
+                                        <span
+                                            key={index}
+                                            className={`size-1 rounded-full ${eventColors[index]}`}
+                                        />
+                                    ))}
+                            </span>
+                        </button>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
