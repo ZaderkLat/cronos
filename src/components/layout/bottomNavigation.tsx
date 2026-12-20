@@ -36,8 +36,7 @@ export default function BottomNavigation() {
                 {navigationItems.map((item) => {
                     const isActive =
                         pathname === item.href ||
-                        (item.href !== "/home" &&
-                            pathname.startsWith(`${item.href}/`));
+                        (pathname.startsWith(`${item.href}/`));
 
                     const Icon = item.icon;
 

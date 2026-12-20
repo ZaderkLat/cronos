@@ -42,7 +42,7 @@ export function ProfileAbout() {
                     <Code2 className="size-4 text-muted-foreground" />
                     <p className="flex-1 text-sm">Versión</p>
                     <span className="text-sm text-muted-foreground">
-                        Beta
+                        0.1.0-alpha
                     </span>
                 </div>
 

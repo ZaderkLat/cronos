@@ -34,3 +34,14 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
+
+El proyecto Cronos es una aplicación de Cronometraje orientada a eventos. La idea es que el usuario ingrese una fecha y otra y pueda ver cuantos días, horas, minutos, segundos falten para que ocurra el evento.
+
+Se espera que la app sea Web, Linux, Windows y Android.
+
+Utiliza las siguientes herramientas:
+- Shandcn para los componentes y manejo de tema claro/oscuro
+- Capacitor para implementación en android
+- dexie para almacenar datos en local en android

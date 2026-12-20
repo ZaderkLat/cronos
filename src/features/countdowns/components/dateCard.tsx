@@ -1,3 +1,4 @@
+
 import { CalendarDays, Clock, Trash, SquarePen } from "lucide-react";
 
 import {
@@ -14,9 +15,15 @@ import { Button } from "@/components/ui/button";
 
 interface DateCardProps {
     event: CountdownEvent;
+    onEdit: (event: CountdownEvent) => void;
+    onDelete: (event: CountdownEvent) => void;
 }
 
-export function DateCard({ event }: DateCardProps) {
+export function DateCard({
+    event,
+    onEdit,
+    onDelete,
+}: DateCardProps) {
     const date = new Date(`${event.eventDate}T00:00:00Z`);
 
     const formattedDate = new Intl.DateTimeFormat("es-CR", {
@@ -44,8 +51,8 @@ export function DateCard({ event }: DateCardProps) {
         <Card className="w-full">
             <CardHeader>
                 <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-1">
-                        <CardTitle className="font-bold ">
+                    <div className="min-w-0 space-y-1">
+                        <CardTitle className="font-bold">
                             {event.title}
                         </CardTitle>
 
@@ -56,28 +63,27 @@ export function DateCard({ event }: DateCardProps) {
                         )}
                     </div>
 
-                    <div className="flex flex-row rounded-lg p-1 gap-1.5">
+                    <div className="flex shrink-0 flex-row rounded-lg p-1 gap-1.5">
                         <Button
+                            type="button"
                             className="h-6 w-6 transition-transform hover:-translate-y-0.5 hover:bg-transparent active:bg-transparent"
                             variant="ghost"
                             size="icon"
+                            aria-label={`Eliminar ${event.title}`}
+                            onClick={() => onDelete(event)}
                         >
-                            <Trash className="size-6 text-destructive" />
+                            <Trash className="size-5 text-destructive" />
                         </Button>
 
                         <Button
+                            type="button"
                             className="h-6 w-6 transition-transform hover:-translate-y-0.5 hover:bg-transparent active:bg-transparent"
                             variant="ghost"
                             size="icon"
+                            aria-label={`Editar ${event.title}`}
+                            onClick={() => onEdit(event)}
                         >
-                            <SquarePen className="size-6 text-cronos" />
-                        </Button>
-                        <Button
-                            className="h-6 w-6 transition-transform hover:-translate-y-0.5 hover:bg-transparent active:bg-transparent"
-                            variant="ghost"
-                            size="icon"
-                        >
-                            <CalendarDays className="size-6 text-foreground" />
+                            <SquarePen className="size-5 text-cronos" />
                         </Button>
                     </div>
                 </div>

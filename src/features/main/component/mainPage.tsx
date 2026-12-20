@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import Image from "next/image";
-import Link from "next/dist/client/link";
+import Link from "next/link";
 
 export default function MainPage() {
     const logo = "/logo.png";
@@ -50,6 +50,7 @@ export default function MainPage() {
                         ¿No tienes cuenta?{" "}
                         <Link
                             href="/home"
+                            replace
                             className="font-medium text-primary hover:underline"
                         >
                             Ingresar como invitado

@@ -1,8 +1,7 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
-
+import { Skeleton } from "@/components/ui/skeleton";
 import {
     getCountdown,
     getUserTimezone,
@@ -42,16 +41,29 @@ export function CountdownTimer({
             setCountdown(remaining);
         };
 
+        // Primera ejecución inmediata
+        updateCountdown();
+
+        // Actualización cada segundo
         const interval = setInterval(updateCountdown, 1000);
 
+        // Limpiar el intervalo al desmontar o cambiar las dependencias
         return () => clearInterval(interval);
     }, [eventDate, eventTime]);
 
     if (countdown === undefined) {
         return (
-            <p className="text-sm text-muted-foreground">
-                Calculando cuenta regresiva...
-            </p>
+            <div className="grid grid-cols-4 gap-2" aria-label="Calculando cuenta regresiva">
+                {timeUnits.map(({ key, label }) => (
+                    <div
+                        key={key}
+                        className="flex flex-col items-center gap-2 rounded-lg bg-muted p-3"
+                    >
+                        <Skeleton className="h-8 w-10" />
+                        <Skeleton className="h-3 w-12" />
+                    </div>
+                ))}
+            </div>
         );
     }
 

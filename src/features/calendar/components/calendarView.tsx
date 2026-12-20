@@ -9,16 +9,35 @@ import { CalendarGrid } from "./calendarGrid";
 import { SelectedDayEvents } from "./selectedDayEvents";
 import { getCalendarDays } from "../utils/calendar";
 import { Button } from "@/components/ui/button";
+import { CreateEventDialog } from "@/components/shared/createEventDialog";
+import { useEvents } from "@/features/countdowns/context/eventsProvider";
+import {
+    AlertDialog,
+    AlertDialogContent,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogCancel,
+} from "@/components/ui/alert-dialog";
 
-interface CalendarViewProps {
-    events: CountdownEvent[];
-}
-
-export function CalendarView({ events }: CalendarViewProps) {
+export function CalendarView() {
     const [today, setToday] = useState<Date | null>(null);
     const [selectedDate, setSelectedDate] = useState<Date | null>(null);
     const [currentMonth, setCurrentMonth] = useState<Date | null>(null);
 
+    const {
+        events,
+        eventsLoading,
+        eventsError,
+        deleteEvent,
+    } = useEvents();
+
+    const [editingEvent, setEditingEvent] = useState<CountdownEvent | null>(null);
+    const [dialogOpen, setDialogOpen] = useState(false);
+
+    const [deletingEvent, setDeletingEvent] = useState<CountdownEvent | null>(null);
+    const [deleting, setDeleting] = useState(false);
     // Inicializar las fechas en el navegador.
     useEffect(() => {
         const now = new Date();
@@ -29,6 +48,8 @@ export function CalendarView({ events }: CalendarViewProps) {
             new Date(now.getFullYear(), now.getMonth(), 1)
         );
     }, []);
+
+    // Cargar eventos desde IndexedDB.
 
     // Generar los días del calendario.
     const days = useMemo(
@@ -87,8 +108,8 @@ export function CalendarView({ events }: CalendarViewProps) {
         );
     };
 
-    // Evitar renderizar el calendario antes de inicializar las fechas.
-    if (!today || !selectedDate || !currentMonth) {
+    // Evitar renderizar antes de inicializar los datos.
+    if (!today || !selectedDate || !currentMonth || eventsLoading) {
         return (
             <div className="rounded-xl border border-border bg-card p-4">
                 <p className="text-sm text-muted-foreground">
@@ -98,18 +119,49 @@ export function CalendarView({ events }: CalendarViewProps) {
         );
     }
 
+    async function handleDeleteEvent() {
+        if (!deletingEvent) return;
+
+        setDeleting(true);
+
+        try {
+            await deleteEvent(deletingEvent.id);
+
+            setDeletingEvent(null);
+        } catch (error) {
+            console.error("Error al eliminar el evento:", error);
+        } finally {
+            setDeleting(false);
+        }
+    }
+
     return (
-        <div className="flex flex-1 min-h-0 flex-col gap-4 overflow-hidden">
+        <div className="flex flex-1 min-h-0  flex-col gap-4 ">
             <div className="flex flex-row w-full justify-between items-center gap-4">
                 <h1 className="shrink-0 text-2xl font-bold">
                     Calendario
                 </h1>
-                <Button variant="default" className="w-fit" onClick={() => { }}>
+
+                <Button
+                    variant="default"
+                    className="w-fit"
+                    onClick={() => {
+                        setEditingEvent(null);
+                        setDialogOpen(true);
+                    }}
+                >
                     Crear evento
                 </Button>
             </div>
+
+            {eventsError && (
+                <p className="text-sm text-destructive">
+                    {eventsError}
+                </p>
+            )}
+
             {/* Calendario */}
-            <div className="shrink-0 rounded-xl border border-border bg-card p-4 space-y-5">
+            <div className="shrink-0 rounded-xl border border-border bg-card p-4 space-y-4 lg:pt-2 lg:pb-2">
                 <CalendarHeader
                     currentMonth={currentMonth}
                     onPreviousMonth={previousMonth}
@@ -132,8 +184,60 @@ export function CalendarView({ events }: CalendarViewProps) {
                 <SelectedDayEvents
                     date={selectedDate}
                     events={events}
+                    onEdit={(event) => {
+                        setEditingEvent(event);
+                        setDialogOpen(true);
+                    }}
+                    onDelete={(event) => setDeletingEvent(event)}
                 />
             </div>
+            <CreateEventDialog
+                open={dialogOpen}
+                onOpenChange={setDialogOpen}
+                initialDate={selectedDate}
+                event={editingEvent}
+            />
+
+
+            <AlertDialog
+                open={!!deletingEvent}
+                onOpenChange={(open) => {
+                    if (!open && !deleting) {
+                        setDeletingEvent(null);
+                    }
+                }}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>
+                            ¿Eliminar evento?
+                        </AlertDialogTitle>
+
+                        <AlertDialogDescription>
+                            Estás a punto de eliminar{" "}
+                            <span className="font-semibold text-foreground">
+                                {deletingEvent?.title}
+                            </span>
+                            . Esta acción no se puede deshacer.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={deleting}>
+                            Cancelar
+                        </AlertDialogCancel>
+
+                        <Button
+                            variant="destructive"
+                            onClick={handleDeleteEvent}
+                            disabled={deleting}
+                        >
+                            {deleting ? "Eliminando..." : "Eliminar evento"}
+                        </Button>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
         </div>
     );
 }
