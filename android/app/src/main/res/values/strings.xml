@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cronos</string>
+    <string name="title_activity_main">Cronos</string>
+    <string name="package_name">com.cronos.app</string>
+    <string name="custom_url_scheme">com.cronos.app</string>
+</resources>

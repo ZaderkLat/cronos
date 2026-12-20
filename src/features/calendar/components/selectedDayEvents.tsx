@@ -1,25 +1,33 @@
 
-import { CalendarDays, Clock } from "lucide-react";
+"use client";
+
+import { CalendarDays, Clock, SquarePen, Trash2 } from "lucide-react";
 import type { CountdownEvent } from "@/features/countdowns/types/event";
 import { formatEventTime, formatSelectedDate } from "../utils/calendar";
+import { Button } from "@/components/ui/button";
 
 interface SelectedDayEventsProps {
     date: Date;
     events: CountdownEvent[];
+    onEdit: (event: CountdownEvent) => void;
+    onDelete: (event: CountdownEvent) => void;
 }
 
 export function SelectedDayEvents({
     date,
     events,
+    onEdit,
+    onDelete,
 }: SelectedDayEventsProps) {
     const dayEvents = events
-        .filter((event) => event.eventDate ===
+        .filter((event) =>
+            event.eventDate ===
             `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
         )
         .sort((a, b) => a.eventTime.localeCompare(b.eventTime));
 
     return (
-        <section className="space-y-4  ">
+        <section className="flex flex-col min-h-0 space-y-4 pb-4">
             <div className="flex items-center justify-between">
                 <h3 className="font-semibold capitalize">
                     {formatSelectedDate(date)}
@@ -38,14 +46,14 @@ export function SelectedDayEvents({
                     </p>
                 </div>
             ) : (
-                <div className="space-y-3 ">
+                <div className="space-y-3 max-h-50 md:max-h-76 overflow-y-auto pr-1">
                     {dayEvents.map((event) => (
                         <div
                             key={event.id}
                             className="flex items-center gap-3 rounded-lg border border-border p-3 bg-card"
                         >
-                            <div className="rounded-lg bg-cronos/10 p-2">
-                                <CalendarDays className="size-5 text-cronos" />
+                            <div className="rounded-lg bg-turquoise/10 p-2">
+                                <CalendarDays className="size-5 text-turquoise" />
                             </div>
 
                             <div className="min-w-0 flex-1">
@@ -63,6 +71,29 @@ export function SelectedDayEvents({
                             <div className="flex items-center gap-1 text-sm text-muted-foreground">
                                 <Clock className="size-4" />
                                 {formatEventTime(event.eventTime)}
+                            </div>
+
+                            <div className="flex items-center gap-1">
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={`Editar ${event.title}`}
+                                    onClick={() => onEdit(event)}
+                                >
+                                    <SquarePen className="size-5 text-cronos" />
+                                </Button>
+
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="text-destructive hover:text-destructive"
+                                    aria-label={`Eliminar ${event.title}`}
+                                    onClick={() => onDelete(event)}
+                                >
+                                    <Trash2 className="size-4" />
+                                </Button>
                             </div>
                         </div>
                     ))}

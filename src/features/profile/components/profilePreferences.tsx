@@ -54,8 +54,15 @@ export function ProfilePreferences() {
                         }}
                     >
                         <SelectTrigger className="w-30">
-                            <SelectValue placeholder="Tema" />
+                            <SelectValue placeholder="Tema">
+                                {theme === "light"
+                                    ? "Claro"
+                                    : theme === "dark"
+                                        ? "Oscuro"
+                                        : "Sistema"}
+                            </SelectValue>
                         </SelectTrigger>
+
                         <SelectContent>
                             <SelectItem value="light">Claro</SelectItem>
                             <SelectItem value="dark">Oscuro</SelectItem>

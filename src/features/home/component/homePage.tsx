@@ -1,38 +1,27 @@
-import { DateCardList } from "@/features/countdowns/components/dateCardList";
-import type { CountdownEvent } from "@/features/countdowns/types/event";
-import { ThemeSwitch } from "@/components/layout/themeSwitch";
-const events: CountdownEvent[] = [
-    {
-        id: "1",
-        title: "Reunión",
-        description: "Reunión de trabajo.",
-        eventDate: "2026-12-15",
-        eventTime: "18:00",
-    },
-    {
-        id: "2",
-        title: "Cumpleaños",
-        description: "Celebración de cumpleaños.",
-        eventDate: "2027-05-20",
-        eventTime: "18:00",
-    },
-    {
-        id: "3",
-        title: "Vacaciones",
-        description: "Inicio de vacaciones.",
-        eventDate: "2027-12-01",
-        eventTime: "08:00",
-    },
 
-];
+"use client";
+
+import { DateCardList } from "@/features/countdowns/components/dateCardList";
+import { useEvents } from "@/features/countdowns/context/eventsProvider";
 
 export default function DashboardPage() {
+    const {
+        events,
+        eventsLoading,
+        eventsError,
+    } = useEvents();
+
     return (
-        <main className="space-y-6 p-6">
-            <h1 className="text-2xl font-bold text-cronos">
+        <main className="space-y-4 p-4 overflow-y-auto">
+            <h1 className="text-2xl font-bold">
                 Mis eventos
             </h1>
-            <DateCardList events={events} />
+
+            <DateCardList
+                events={events}
+                eventsLoading={eventsLoading}
+                eventsError={eventsError}
+            />
         </main>
     );
 }
