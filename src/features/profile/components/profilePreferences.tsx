@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import {
     Bell,
@@ -9,7 +10,13 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import {
     Select,
@@ -19,8 +26,42 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 
+import {
+    DEFAULT_REMINDER_MINUTES,
+    notificationPreferences,
+    REMINDER_OPTIONS,
+} from "@/features/notifications/services/notificationsPreferences";
+
+import { useEvents } from "@/features/countdowns/context/eventsProvider";
 export function ProfilePreferences() {
+    const { rescheduleNotifications } = useEvents();
     const { theme, setTheme } = useTheme();
+
+    const [reminderMinutes, setReminderMinutes] = useState(
+        DEFAULT_REMINDER_MINUTES
+    );
+
+    useEffect(() => {
+        setReminderMinutes(
+            notificationPreferences.getReminderMinutes()
+        );
+    }, []);
+
+    async function handleReminderChange(value: string | null) {
+        if (value === null) return;
+
+        const minutes = Number(value);
+
+        notificationPreferences.setReminderMinutes(minutes);
+        setReminderMinutes(minutes);
+
+        await rescheduleNotifications();
+    }
+
+    const reminderLabel =
+        REMINDER_OPTIONS.find(
+            (option) => option.value === reminderMinutes
+        )?.label ?? "10 minutos antes";
 
     return (
         <Card>
@@ -100,11 +141,31 @@ export function ProfilePreferences() {
                     <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium">Notificaciones</p>
                         <p className="text-xs text-muted-foreground">
-                            Configura los avisos de tus eventos.
+                            Recibir avisos antes de tus eventos.
                         </p>
                     </div>
 
-                    <Badge variant="secondary">Próximamente</Badge>
+                    <Select
+                        value={String(reminderMinutes)}
+                        onValueChange={handleReminderChange}
+                    >
+                        <SelectTrigger className="w-40">
+                            <SelectValue placeholder="Anticipación">
+                                {reminderLabel}
+                            </SelectValue>
+                        </SelectTrigger>
+
+                        <SelectContent>
+                            {REMINDER_OPTIONS.map((option) => (
+                                <SelectItem
+                                    key={option.value}
+                                    value={String(option.value)}
+                                >
+                                    {option.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </div>
             </CardContent>
         </Card>

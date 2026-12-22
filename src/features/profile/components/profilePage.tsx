@@ -3,7 +3,7 @@ import { ProfileHeader } from "./profileHeader";
 import { ProfilePreferences } from "./profilePreferences";
 import { ProfileAccount } from "./profileAccount";
 import { ProfileAbout } from "./profileAbout";
-
+import { NotificationTestButton } from "@/features/notifications/components/notificationTestButton"
 export function ProfilePage() {
     return (
         <main className="flex-1 min-h-0 overflow-y-auto">
@@ -19,6 +19,7 @@ export function ProfilePage() {
 
                 <ProfileHeader />
                 <ProfilePreferences />
+                <NotificationTestButton />
                 <ProfileAccount />
                 <ProfileAbout />
             </div>
