@@ -31,8 +31,9 @@ export function CalendarView() {
         eventsLoading,
         eventsError,
         deleteEvent,
+        notificationPermissionStatus,
+        retryNotificationPermissions,
     } = useEvents();
-
     const [editingEvent, setEditingEvent] = useState<CountdownEvent | null>(null);
     const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -142,16 +143,28 @@ export function CalendarView() {
                     Calendario
                 </h1>
 
-                <Button
-                    variant="default"
-                    className="w-fit"
-                    onClick={() => {
-                        setEditingEvent(null);
-                        setDialogOpen(true);
-                    }}
-                >
-                    Crear evento
-                </Button>
+                {notificationPermissionStatus ? (
+                    <Button
+                        variant="default"
+                        className="w-fit"
+                        onClick={retryNotificationPermissions}
+                    >
+                        {notificationPermissionStatus === "exact-alarm-denied"
+                            ? "Activar alarmas y recordatorios"
+                            : "Activar notificaciones"}
+                    </Button>
+                ) : (
+                    <Button
+                        variant="default"
+                        className="w-fit"
+                        onClick={() => {
+                            setEditingEvent(null);
+                            setDialogOpen(true);
+                        }}
+                    >
+                        Crear evento
+                    </Button>
+                )}
             </div>
 
             {eventsError && (

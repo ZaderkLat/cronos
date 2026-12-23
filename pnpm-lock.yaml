@@ -197,6 +197,12 @@ importers:
       '@capacitor/core':
         specifier: ^9.2.0
         version: 9.2.0
+      '@capacitor/local-notifications':
+        specifier: ^9.0.1
+        version: 9.0.1(@capacitor/core@9.2.0)
+      '@capgo/capacitor-native-settings':
+        specifier: ^9.0.3
+        version: 9.0.3(@capacitor/core@9.2.0)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -450,6 +456,16 @@ packages:
 
   '@capacitor/core@9.2.0':
     resolution: {integrity: sha512-9vQsUqeDrHHhfZPcqbgcg2X/0QEy3rzIlt6UxL2ozgSnET3ELJBDxJedMl9bHyfeCrOnEmdYBLDyuGPgEVUiWA==}
+
+  '@capacitor/local-notifications@9.0.1':
+    resolution: {integrity: sha512-21n+SrtB7Oh19QYFgmQg3fIYhBlCqYyav2HnCNxqdpovIv4JYxAeEQK+OrXOXLLbcXuo8g2bFeZvxsAqFaY+5A==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
+
+  '@capgo/capacitor-native-settings@9.0.3':
+    resolution: {integrity: sha512-DSIHPdQ7BQoKheF6sSFGTOQ7LGvIstJHqpdWgSCe3nsLdz9DIik5vcDyI7APrNh4VbPTlg8DIKzYdWRGAGIZ8g==}
+    peerDependencies:
+      '@capacitor/core': ^9.0.0
 
   '@dotenvx/dotenvx@1.75.1':
     resolution: {integrity: sha512-/BITOC9dmS/edY2zQwZNicQ059O6RKabtQfyEafV0nGtfYRNHYy1DIPiYVcov40+tob9hfmBnbR963dS+EQ1DQ==}
@@ -3423,6 +3439,14 @@ snapshots:
   '@capacitor/core@9.2.0':
     dependencies:
       tslib: 2.9.1
+
+  '@capacitor/local-notifications@9.0.1(@capacitor/core@9.2.0)':
+    dependencies:
+      '@capacitor/core': 9.2.0
+
+  '@capgo/capacitor-native-settings@9.0.3(@capacitor/core@9.2.0)':
+    dependencies:
+      '@capacitor/core': 9.2.0
 
   '@dotenvx/dotenvx@1.75.1':
     dependencies:
