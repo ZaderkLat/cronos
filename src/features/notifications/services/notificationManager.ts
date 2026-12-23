@@ -7,7 +7,11 @@ import {
     calculateNotificationDate,
     getEventDate,
 } from "./notificationScheduler";
-
+import {
+    AndroidSettings,
+    IOSSettings,
+    NativeSettings,
+} from "@capgo/capacitor-native-settings";
 export type NotificationPermissionStatus =
     | "granted"
     | "notifications-denied"
@@ -32,7 +36,35 @@ function getStartNotificationId(eventId: string): number {
     return hashNotificationId(`${eventId}:start`);
 }
 
+
+
 export const notificationManager = {
+    async checkPermissions(): Promise<NotificationPermissionStatus> {
+        if (!Capacitor.isNativePlatform()) {
+            return "granted";
+        }
+
+        const notificationPermission =
+            await LocalNotifications.checkPermissions();
+
+        if (notificationPermission.display !== "granted") {
+            return "notifications-denied";
+        }
+
+        if (Capacitor.getPlatform() !== "android") {
+            return "granted";
+        }
+
+        const exactPermission =
+            await LocalNotifications.checkExactNotificationSetting();
+
+        if (exactPermission.exact_alarm !== "granted") {
+            return "exact-alarm-denied";
+        }
+
+        return "granted";
+    },
+
     async requestPermissions(): Promise<NotificationPermissionStatus> {
         let notificationPermission =
             await LocalNotifications.checkPermissions();
@@ -64,7 +96,24 @@ export const notificationManager = {
 
         return "granted";
     },
+    async retryPermissions(): Promise<NotificationPermissionStatus> {
+        if (!Capacitor.isNativePlatform()) {
+            return "granted";
+        }
 
+        const permission = await LocalNotifications.checkPermissions();
+
+        if (permission.display === "denied") {
+            await NativeSettings.open({
+                optionAndroid: AndroidSettings.AppNotification,
+                optionIOS: IOSSettings.AppNotification,
+            });
+
+            return "notifications-denied";
+        }
+
+        return this.requestPermissions();
+    },
     async scheduleEvent(
         event: CountdownEvent,
         reminderMinutes: number
@@ -90,7 +139,7 @@ export const notificationManager = {
             return "granted";
         }
 
-        const permissionStatus = await this.requestPermissions();
+        const permissionStatus = await this.checkPermissions();
 
         if (permissionStatus !== "granted") {
             return permissionStatus;

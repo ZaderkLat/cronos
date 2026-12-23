@@ -40,7 +40,12 @@ export function CreateEventDialog({
     initialDate,
     event,
 }: CreateEventDialogProps) {
-    const { createEvent, updateEvent } = useEvents();
+    const {
+        createEvent,
+        updateEvent,
+        notificationPermissionStatus,
+        retryNotificationPermissions,
+    } = useEvents();
 
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
@@ -59,6 +64,15 @@ export function CreateEventDialog({
         setError(null);
     }, [open, event, initialDate]);
 
+    useEffect(() => {
+        if (notificationPermissionStatus === null) {
+            setError((current) =>
+                current?.startsWith("Necesitas conceder los permisos")
+                    ? null
+                    : current
+            );
+        }
+    }, [notificationPermissionStatus]);
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
 
@@ -79,13 +93,17 @@ export function CreateEventDialog({
         };
 
         try {
-            if (event) {
-                await updateEvent(savedEvent);
-            } else {
-                await createEvent(savedEvent);
-            }
+            const success = event
+                ? await updateEvent(savedEvent)
+                : await createEvent(savedEvent);
 
-            onOpenChange(false);
+            if (success) {
+                onOpenChange(false);
+            } else {
+                setError(
+                    "Necesitas conceder los permisos de notificaciones y alarmas para guardar eventos."
+                );
+            }
         } catch (err) {
             console.error("Error al guardar el evento:", err);
             setError("No se pudo guardar el evento. Inténtalo de nuevo.");
@@ -171,9 +189,25 @@ export function CreateEventDialog({
                     </div>
 
                     {error && (
-                        <p className="text-sm text-destructive" role="alert">
-                            {error}
-                        </p>
+                        <div className="space-y-2">
+                            <p className="text-sm text-destructive" role="alert">
+                                {error}
+                            </p>
+
+                            {notificationPermissionStatus && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="w-full"
+                                    onClick={retryNotificationPermissions}
+                                    disabled={saving}
+                                >
+                                    {notificationPermissionStatus === "exact-alarm-denied"
+                                        ? "Activar alarmas y recordatorios"
+                                        : "Activar notificaciones"}
+                                </Button>
+                            )}
+                        </div>
                     )}
 
                     <DialogFooter>
