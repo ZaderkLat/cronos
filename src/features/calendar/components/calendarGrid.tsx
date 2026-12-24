@@ -1,7 +1,7 @@
 
 import type { CountdownEvent } from "@/features/countdowns/types/event";
 import { getDateKey } from "../utils/calendar";
-
+import { EVENT_CATEGORIES } from "@/features/countdowns/types/category";
 interface CalendarGridProps {
     days: Date[];
     currentMonth: number;
@@ -13,12 +13,13 @@ interface CalendarGridProps {
 
 const weekdays = ["L", "M", "X", "J", "V", "S", "D"];
 
-const eventColors = [
-    "bg-cronos",
-    "bg-turquoise",
-    "bg-amber",
-];
+function getCategoryColor(categoryId: string): string {
+    const category = EVENT_CATEGORIES.find(
+        (item) => item.id === categoryId
+    );
 
+    return category?.color ?? "#94A3B8";
+}
 export function CalendarGrid({
     days,
     currentMonth,
@@ -85,10 +86,13 @@ export function CalendarGrid({
 
                             <span className="flex gap-1 h-1">
                                 {hasEvents &&
-                                    dayEvents.slice(0, 3).map((_, index) => (
+                                    dayEvents.slice(0, 3).map((event) => (
                                         <span
-                                            key={index}
-                                            className={`size-1 rounded-full ${eventColors[index]}`}
+                                            key={event.id}
+                                            className="size-1 rounded-full"
+                                            style={{
+                                                backgroundColor: getCategoryColor(event.category),
+                                            }}
                                         />
                                     ))}
                             </span>

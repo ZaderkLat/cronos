@@ -15,6 +15,11 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 
+import {
+    EVENT_CATEGORIES,
+    type EventCategory,
+} from "@/features/countdowns/types/category";
+
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -53,6 +58,7 @@ export function CreateEventDialog({
     const [eventTime, setEventTime] = useState("");
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [category, setCategory] = useState<EventCategory>("other");
 
     useEffect(() => {
         if (!open) return;
@@ -61,6 +67,7 @@ export function CreateEventDialog({
         setDescription(event?.description ?? "");
         setEventDate(event?.eventDate ?? formatDate(initialDate));
         setEventTime(event?.eventTime ?? "");
+        setCategory(event?.category ?? "other");
         setError(null);
     }, [open, event, initialDate]);
 
@@ -73,6 +80,7 @@ export function CreateEventDialog({
             );
         }
     }, [notificationPermissionStatus]);
+
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
 
@@ -90,6 +98,7 @@ export function CreateEventDialog({
             description: description.trim() || undefined,
             eventDate,
             eventTime,
+            category,
         };
 
         try {
@@ -128,7 +137,27 @@ export function CreateEventDialog({
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="space-y-2">
+                    <div className="space-y-2 ">
+                        <label htmlFor="event-category" className="text-sm font-medium">
+                            Categoría *
+                        </label>
+
+                        <select
+                            id="event-category"
+                            value={category}
+                            onChange={(e) => setCategory(e.target.value as EventCategory)}
+                            required
+                            className="flex h-10 w-full rounded-md border border-input bg-card 
+                            px-3 py-2 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                            {EVENT_CATEGORIES.map((item) => (
+                                <option key={item.id} value={item.id}>
+                                    {item.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="space-y-2 ">
                         <label htmlFor="event-title" className="text-sm font-medium">
                             Nombre del evento *
                         </label>
@@ -140,6 +169,7 @@ export function CreateEventDialog({
                             onChange={(e) => setTitle(e.target.value)}
                             required
                             maxLength={100}
+
                         />
                     </div>
 

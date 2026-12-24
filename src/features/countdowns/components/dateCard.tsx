@@ -8,11 +8,48 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
-
+import { EVENT_CATEGORIES } from "../types/category";
+import {
+    User,
+    BriefcaseBusiness,
+    GraduationCap,
+    Cake,
+    Stethoscope,
+    HeartPulse,
+    Users,
+    Handshake,
+    Plane,
+    Dumbbell,
+    Wallet,
+    House,
+    PawPrint,
+    Clapperboard,
+    PartyPopper,
+    Shapes,
+    type LucideIcon,
+} from "lucide-react";
 import type { CountdownEvent } from "../types/event";
 import { CountdownTimer } from "./countdownTimer";
 import { Button } from "@/components/ui/button";
 
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+    personal: User,
+    work: BriefcaseBusiness,
+    studies: GraduationCap,
+    birthday: Cake,
+    medicine: Stethoscope,
+    health: HeartPulse,
+    family: Users,
+    friends: Handshake,
+    travel: Plane,
+    sports: Dumbbell,
+    finance: Wallet,
+    home: House,
+    pets: PawPrint,
+    entertainment: Clapperboard,
+    celebrations: PartyPopper,
+    other: Shapes,
+};
 interface DateCardProps {
     event: CountdownEvent;
     onEdit: (event: CountdownEvent) => void;
@@ -24,6 +61,11 @@ export function DateCard({
     onEdit,
     onDelete,
 }: DateCardProps) {
+    const category = EVENT_CATEGORIES.find(
+        (item) => item.id === event.category
+    ) ?? EVENT_CATEGORIES.find((item) => item.id === "other")!;
+
+    const CategoryIcon = CATEGORY_ICONS[category.id] ?? Shapes;
     const date = new Date(`${event.eventDate}T00:00:00Z`);
 
     const formattedDate = new Intl.DateTimeFormat("es-CR", {
@@ -61,6 +103,15 @@ export function DateCard({
                                 {event.description}
                             </CardDescription>
                         )}
+                        <div className="flex items-center gap-1.5 w-fit rounded-full px-2.5 py-1 text-xs font-medium"
+                            style={{
+                                backgroundColor: `${category.color}20`,
+                                color: category.color,
+                            }}
+                        >
+                            <CategoryIcon className="size-3.5" />
+                            <span>{category.name}</span>
+                        </div>
                     </div>
 
                     <div className="flex shrink-0 flex-row rounded-lg p-1 gap-1.5">

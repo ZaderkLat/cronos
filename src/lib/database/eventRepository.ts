@@ -21,8 +21,10 @@ export const eventRepository = {
             description: event.description,
             eventDate: event.eventDate,
             eventTime: event.eventTime,
+            category: event.category,
         });
     },
+
 
     deleteEvent(id: string): Promise<void> {
         return db.events.delete(id);

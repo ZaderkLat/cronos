@@ -1,8 +1,15 @@
 
 "use client";
 
-import { CalendarDays, Clock, SquarePen, Trash2 } from "lucide-react";
+import {
+    CalendarDays,
+    Clock,
+    SquarePen,
+    Trash2,
+} from "lucide-react";
+
 import type { CountdownEvent } from "@/features/countdowns/types/event";
+import { EVENT_CATEGORIES } from "@/features/countdowns/types/category";
 import { formatEventTime, formatSelectedDate } from "../utils/calendar";
 import { Button } from "@/components/ui/button";
 
@@ -47,56 +54,77 @@ export function SelectedDayEvents({
                 </div>
             ) : (
                 <div className="space-y-3 max-h-50 md:max-h-76 overflow-y-auto pr-1">
-                    {dayEvents.map((event) => (
-                        <div
-                            key={event.id}
-                            className="flex items-center gap-3 rounded-lg border border-border p-3 bg-card"
-                        >
-                            <div className="rounded-lg bg-turquoise/10 p-2">
-                                <CalendarDays className="size-5 text-turquoise" />
-                            </div>
+                    {dayEvents.map((event) => {
+                        const category = EVENT_CATEGORIES.find(
+                            (item) => item.id === event.category
+                        ) ?? EVENT_CATEGORIES.find(
+                            (item) => item.id === "other"
+                        )!;
 
-                            <div className="min-w-0 flex-1">
-                                <p className="font-medium truncate">
-                                    {event.title}
-                                </p>
+                        return (
+                            <div
+                                key={event.id}
+                                className="flex items-center gap-3 rounded-lg border border-border p-3 bg-card"
+                            >
+                                <div
+                                    className="rounded-lg p-2"
+                                    style={{
+                                        backgroundColor: `${category.color}20`,
+                                        color: category.color,
+                                    }}
+                                >
+                                    <CalendarDays className="size-5" />
+                                </div>
 
-                                {event.description && (
-                                    <p className="text-sm text-muted-foreground truncate">
-                                        {event.description}
+                                <div className="min-w-0 flex-1">
+                                    <p className="font-medium truncate">
+                                        {event.title}
                                     </p>
-                                )}
-                            </div>
 
-                            <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                                <Clock className="size-4" />
-                                {formatEventTime(event.eventTime)}
-                            </div>
+                                    <p
+                                        className="text-xs font-medium"
+                                        style={{ color: category.color }}
+                                    >
+                                        {category.name}
+                                    </p>
 
-                            <div className="flex items-center gap-1">
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    aria-label={`Editar ${event.title}`}
-                                    onClick={() => onEdit(event)}
-                                >
-                                    <SquarePen className="size-5 text-cronos" />
-                                </Button>
+                                    {event.description && (
+                                        <p className="text-sm text-muted-foreground truncate">
+                                            {event.description}
+                                        </p>
+                                    )}
+                                </div>
 
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    className="text-destructive hover:text-destructive"
-                                    aria-label={`Eliminar ${event.title}`}
-                                    onClick={() => onDelete(event)}
-                                >
-                                    <Trash2 className="size-4" />
-                                </Button>
+                                <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                                    <Clock className="size-4" />
+                                    {formatEventTime(event.eventTime)}
+                                </div>
+
+                                <div className="flex items-center gap-1">
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        aria-label={`Editar ${event.title}`}
+                                        onClick={() => onEdit(event)}
+                                    >
+                                        <SquarePen className="size-5 text-cronos" />
+                                    </Button>
+
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className="text-destructive hover:text-destructive"
+                                        aria-label={`Eliminar ${event.title}`}
+                                        onClick={() => onDelete(event)}
+                                    >
+                                        <Trash2 className="size-4" />
+                                    </Button>
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
         </section>
