@@ -7,6 +7,7 @@ import {
     Home,
     CalendarDays,
     CircleUserRound,
+    Repeat,
 } from "lucide-react";
 
 const navigationItems = [
@@ -24,6 +25,11 @@ const navigationItems = [
         label: "Profile",
         href: "/profile",
         icon: CircleUserRound,
+    },
+    {
+        label: "Recurrencias",
+        href: "/recurrences",
+        icon: Repeat,
     },
 ];
 

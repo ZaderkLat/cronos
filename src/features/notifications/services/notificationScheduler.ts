@@ -1,16 +1,16 @@
 
-import type { CountdownEvent } from "@/features/countdowns/types/event";
+export interface NotificationScheduleTarget {
+    eventDate: string;
+    eventTime: string;
+}
 
 /**
- * Calcula cuándo debe mostrarse la notificación de un evento.
- *
- * Reglas:
- * - Si falta más tiempo que la anticipación, avisa con esa anticipación.
- * - Si falta menos tiempo, avisa a mitad del tiempo restante.
- * - Si falta exactamente la anticipación, avisa inmediatamente.
- * - Si el evento ya ocurrió, no programa ninguna notificación.
+ * Convierte la fecha y hora de un evento u ocurrencia
+ * en una fecha válida del dispositivo.
  */
-export function getEventDate(event: CountdownEvent): Date | null {
+export function getEventDate(
+    event: NotificationScheduleTarget
+): Date | null {
     const [year, month, day] = event.eventDate.split("-").map(Number);
     const [hours, minutes] = event.eventTime.split(":").map(Number);
 
@@ -45,10 +45,14 @@ export function getEventDate(event: CountdownEvent): Date | null {
 }
 
 /**
- * Calcula la fecha de la notificación de anticipación.
+ * Calcula cuándo debe mostrarse la notificación de anticipación.
+ *
+ * Si falta más tiempo que la anticipación, avisa con esa anticipación.
+ * Si falta menos tiempo, avisa a mitad del tiempo restante.
+ * Si el evento ya ocurrió, no programa ninguna notificación.
  */
 export function calculateNotificationDate(
-    event: CountdownEvent,
+    event: NotificationScheduleTarget,
     reminderMinutes: number,
     now: Date = new Date()
 ): Date | null {
