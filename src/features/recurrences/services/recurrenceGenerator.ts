@@ -9,6 +9,7 @@ import { occurrenceRepository } from "@/lib/database/occurrenceRepository";
 import { recurrenceExceptionRepository } from "@/lib/database/recurrenceExceptionRepository";
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
+const MAX_FUTURE_OCCURRENCES = 45;
 
 function toTimestamp(date: string, time: string): number | null {
     const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
@@ -127,16 +128,34 @@ export const recurrenceGenerator = {
             ])
         );
 
-        // Contar las ocurrencias futuras que ya existen.
+        // Registrar todos los horarios ocupados, tanto originales
+        // como efectivos, para evitar duplicados.
+        const occupiedSchedules = new Set<string>();
+
         let futurePendingCount = 0;
 
         for (const occurrence of occurrences) {
-            const exception = exceptionsBySchedule.get(
-                getScheduleKey(
-                    occurrence.eventDate,
-                    occurrence.eventTime
-                )
+            const originalKey = getScheduleKey(
+                occurrence.eventDate,
+                occurrence.eventTime
             );
+
+            const exception = exceptionsBySchedule.get(originalKey);
+
+            const effective = getEffectiveSchedule(
+                occurrence,
+                exception
+            );
+
+            const effectiveKey = getScheduleKey(
+                effective.date,
+                effective.time
+            );
+
+            // Un horario permanece ocupado incluso si la ocurrencia
+            // está completada, omitida o cancelada.
+            occupiedSchedules.add(originalKey);
+            occupiedSchedules.add(effectiveKey);
 
             if (
                 occurrence.status !== "pending" ||
@@ -144,11 +163,6 @@ export const recurrenceGenerator = {
             ) {
                 continue;
             }
-
-            const effective = getEffectiveSchedule(
-                occurrence,
-                exception
-            );
 
             const effectiveTimestamp = toTimestamp(
                 effective.date,
@@ -163,7 +177,9 @@ export const recurrenceGenerator = {
             }
         }
 
-        if (futurePendingCount >= 45) return [];
+        if (futurePendingCount >= MAX_FUTURE_OCCURRENCES) {
+            return [];
+        }
 
         const newOccurrences: RecurrenceOccurrence[] = [];
 
@@ -173,16 +189,24 @@ export const recurrenceGenerator = {
         ) => {
             const key = getScheduleKey(eventDate, eventTime);
 
-            // No generar registros que ya existen.
-            if (occurrencesBySchedule.has(key)) return;
+            // Evitar horarios originales o efectivos ya ocupados.
+            if (occupiedSchedules.has(key)) return;
 
+            // Evitar excepciones de cancelación existentes.
             const exception = exceptionsBySchedule.get(key);
 
-            // No regenerar ocurrencias canceladas.
             if (exception?.type === "cancelled") return;
 
             const effectiveDate = exception?.newDate ?? eventDate;
             const effectiveTime = exception?.newTime ?? eventTime;
+
+            const effectiveKey = getScheduleKey(
+                effectiveDate,
+                effectiveTime
+            );
+
+            // También comprobar el horario efectivo del candidato.
+            if (occupiedSchedules.has(effectiveKey)) return;
 
             const effectiveTimestamp = toTimestamp(
                 effectiveDate,
@@ -196,18 +220,27 @@ export const recurrenceGenerator = {
                 return;
             }
 
-            newOccurrences.push({
+            const occurrence: RecurrenceOccurrence = {
                 id: crypto.randomUUID(),
                 recurrenceId: series.id,
                 eventDate,
                 eventTime,
                 status: "pending",
                 createdAt: Date.now(),
-            });
+            };
+
+            newOccurrences.push(occurrence);
+
+            // Reservar inmediatamente ambos horarios para impedir
+            // duplicados entre candidatos de una misma generación.
+            occupiedSchedules.add(key);
+            occupiedSchedules.add(effectiveKey);
         };
 
         const remainingSlots = () =>
-            45 - futurePendingCount - newOccurrences.length;
+            MAX_FUTURE_OCCURRENCES -
+            futurePendingCount -
+            newOccurrences.length;
 
         const startTimestamp = toTimestamp(
             series.startDate,
@@ -225,13 +258,18 @@ export const recurrenceGenerator = {
                 "23:59"
             );
 
-            if (endTimestamp === null || endTimestamp < startTimestamp) {
+            if (
+                endTimestamp === null ||
+                endTimestamp < startTimestamp
+            ) {
                 return [];
             }
 
             let index = Math.max(
                 0,
-                Math.floor((nowTimestamp - startTimestamp) / DAY_IN_MS) + 1
+                Math.floor(
+                    (nowTimestamp - startTimestamp) / DAY_IN_MS
+                ) + 1
             );
 
             while (remainingSlots() > 0) {
@@ -281,7 +319,9 @@ export const recurrenceGenerator = {
 
             let index = Math.max(
                 0,
-                Math.floor((nowTimestamp - startTimestamp) / step) + 1
+                Math.floor(
+                    (nowTimestamp - startTimestamp) / step
+                ) + 1
             );
 
             const endType = series.endType;
@@ -305,7 +345,10 @@ export const recurrenceGenerator = {
                     ? toTimestamp(series.endDate!, "23:59")
                     : null;
 
-            if (endType === "date" && endTimestamp === null) {
+            if (
+                endType === "date" &&
+                endTimestamp === null
+            ) {
                 return [];
             }
 
@@ -336,14 +379,22 @@ export const recurrenceGenerator = {
             }
         }
 
-        // Guardar las nuevas ocurrencias en una sola operación.
+        // Ordenar cronológicamente.
         newOccurrences.sort((a, b) => {
-            const first = toTimestamp(a.eventDate, a.eventTime)!;
-            const second = toTimestamp(b.eventDate, b.eventTime)!;
+            const first = toTimestamp(
+                a.eventDate,
+                a.eventTime
+            )!;
+
+            const second = toTimestamp(
+                b.eventDate,
+                b.eventTime
+            )!;
 
             return first - second;
         });
 
+        // Guardar las nuevas ocurrencias en una sola operación.
         if (newOccurrences.length > 0) {
             await occurrenceRepository.createOccurrences(
                 newOccurrences

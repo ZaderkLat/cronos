@@ -85,4 +85,7 @@ export const occurrenceRepository = {
     hardDeleteOccurrence(id: string): Promise<void> {
         return db.recurrenceOccurrences.delete(id);
     },
+    hardDeleteOccurrences(ids: string[]): Promise<void> {
+        return db.recurrenceOccurrences.bulkDelete(ids);
+    },
 };

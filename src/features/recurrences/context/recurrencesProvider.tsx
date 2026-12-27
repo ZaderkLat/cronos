@@ -34,7 +34,10 @@ interface RecurrencesContextValue {
     refreshSeries: () => Promise<void>;
 
     createSeries: (series: RecurrenceSeries) => Promise<void>;
-    updateSeries: (series: RecurrenceSeries) => Promise<void>;
+    updateSeries: (
+        series: RecurrenceSeries,
+        reactivatedDates?: string[]
+    ) => Promise<void>;
     pauseSeries: (id: string) => Promise<void>;
     resumeSeries: (id: string) => Promise<void>;
     deleteSeries: (id: string) => Promise<void>;
@@ -46,9 +49,14 @@ interface RecurrencesContextValue {
     getOccurrenceWithSchedule: (
         occurrence: RecurrenceOccurrence
     ) => ReturnType<typeof recurrenceService.getOccurrenceWithSchedule>;
+
     updateOccurrenceStatus: (
         id: string,
         status: RecurrenceOccurrenceStatus
+    ) => Promise<void>;
+
+    reactivateOccurrence: (
+        occurrence: RecurrenceOccurrence
     ) => Promise<void>;
 
     cancelOccurrence: (
@@ -64,6 +72,10 @@ interface RecurrencesContextValue {
     completeOccurrence: (
         occurrence: RecurrenceOccurrence
     ) => Promise<void>;
+
+    getOccurrences: (
+        recurrenceId: string
+    ) => Promise<RecurrenceOccurrence[]>;
 }
 
 const RecurrencesContext =
@@ -122,6 +134,7 @@ export function RecurrencesProvider({
             )
         );
     }, []);
+
     useEffect(() => {
         let isMounted = true;
 
@@ -163,8 +176,15 @@ export function RecurrencesProvider({
     );
 
     const updateSeries = useCallback(
-        async (updatedSeries: RecurrenceSeries) => {
-            await recurrenceService.updateSeries(updatedSeries);
+        async (
+            updatedSeries: RecurrenceSeries,
+            reactivatedDates: string[] = []
+        ) => {
+            await recurrenceService.updateSeries(
+                updatedSeries,
+                reactivatedDates
+            );
+
             await refreshSeries();
         },
         [refreshSeries]
@@ -220,6 +240,13 @@ export function RecurrencesProvider({
         []
     );
 
+    const reactivateOccurrence = useCallback(
+        async (occurrence: RecurrenceOccurrence) => {
+            await recurrenceService.reactivateOccurrence(occurrence);
+        },
+        []
+    );
+
     const cancelOccurrence = useCallback(
         async (occurrence: RecurrenceOccurrence) => {
             await recurrenceService.cancelOccurrence(occurrence);
@@ -249,6 +276,13 @@ export function RecurrencesProvider({
         []
     );
 
+    const getOccurrences = useCallback(
+        async (recurrenceId: string) => {
+            return recurrenceService.getOccurrences(recurrenceId);
+        },
+        []
+    );
+
     return (
         <RecurrencesContext.Provider
             value={{
@@ -265,9 +299,11 @@ export function RecurrencesProvider({
                 refreshOccurrences,
                 getOccurrenceWithSchedule,
                 updateOccurrenceStatus,
+                reactivateOccurrence,
                 cancelOccurrence,
                 modifyOccurrence,
                 completeOccurrence,
+                getOccurrences,
             }}
         >
             {children}

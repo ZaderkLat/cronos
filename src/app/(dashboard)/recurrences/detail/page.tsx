@@ -12,6 +12,7 @@ export default function Page() {
     return (
         <Suspense fallback={<p className="p-4">Cargando detalle...</p>}>
             <RecurrenceDetailPage />
+
         </Suspense>
     );
 }

@@ -14,6 +14,7 @@ export interface EffectiveOccurrenceSchedule {
 }
 
 export const recurrenceExceptionService = {
+
     async cancelOccurrence(
         occurrence: RecurrenceOccurrence
     ): Promise<void> {
@@ -108,7 +109,34 @@ export const recurrenceExceptionService = {
             }
         );
     },
+    async restoreCancelledOccurrence(
+        occurrence: RecurrenceOccurrence
+    ): Promise<void> {
+        await db.transaction(
+            "rw",
+            db.recurrenceOccurrences,
+            db.recurrenceExceptions,
+            async () => {
+                const existing = await db.recurrenceExceptions
+                    .where("[recurrenceId+originalDate+originalTime]")
+                    .equals([
+                        occurrence.recurrenceId,
+                        occurrence.eventDate,
+                        occurrence.eventTime,
+                    ])
+                    .first();
 
+                if (existing?.type !== "cancelled") return;
+
+                await db.recurrenceExceptions.delete(existing.id);
+
+                await db.recurrenceOccurrences.update(
+                    occurrence.id,
+                    { status: "pending" }
+                );
+            }
+        );
+    },
     async getEffectiveSchedule(
         occurrence: RecurrenceOccurrence
     ): Promise<EffectiveOccurrenceSchedule> {

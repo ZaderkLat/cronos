@@ -212,10 +212,70 @@ export const recurrenceService = {
     },
 
     async updateSeries(
-        series: RecurrenceSeries
+        series: RecurrenceSeries,
+        reactivatedDates: string[] = []
     ): Promise<void> {
+        const occurrences =
+            await occurrenceRepository.getOccurrencesBySeries(series.id);
+
+        const now = new Date();
+
+        const today = [
+            now.getFullYear(),
+            String(now.getMonth() + 1).padStart(2, "0"),
+            String(now.getDate()).padStart(2, "0"),
+        ].join("-");
+
+        const currentTime = [
+            String(now.getHours()).padStart(2, "0"),
+            String(now.getMinutes()).padStart(2, "0"),
+        ].join(":");
+
+        const occurrencesToDelete: string[] = [];
+
+        for (const occurrence of occurrences) {
+            // Nunca eliminar ocurrencias que ya no estén pendientes.
+            if (occurrence.status !== "pending") continue;
+
+            const schedule =
+                await recurrenceExceptionService.getEffectiveSchedule(
+                    occurrence
+                );
+
+            // Conservar cancelaciones y modificaciones individuales.
+            if (schedule.isCancelled || schedule.isModified) continue;
+
+            // Conservar ocurrencias que ya pasaron.
+            const isFuture =
+                schedule.eventDate > today ||
+                (
+                    schedule.eventDate === today &&
+                    schedule.eventTime.slice(0, 5) >= currentTime
+                );
+
+            if (isFuture) {
+                occurrencesToDelete.push(occurrence.id);
+            }
+        }
+
+        // Cancelar notificaciones antes de eliminar los registros.
+        for (const id of occurrencesToDelete) {
+            await notificationManager.cancelOccurrence(id);
+        }
+
+        // Guardar la nueva configuración.
         await recurrenceRepository.updateSeries(series);
 
+        // Eliminar exclusivamente las ocurrencias pendientes intactas.
+        await occurrenceRepository.hardDeleteOccurrences(
+            occurrencesToDelete
+        );
+
+        // Generar la nueva programación.
+        // El generador protege los horarios originales y efectivos existentes.
+        await recurrenceGenerator.generateFutureOccurrences(series);
+
+        // Sincronizar las notificaciones.
         if (series.status === "active") {
             await syncSeriesNotifications(series);
         } else {
@@ -271,7 +331,8 @@ export const recurrenceService = {
             return;
         }
 
-        const occurrence = await occurrenceRepository.getOccurrenceById(id);
+        const occurrence =
+            await occurrenceRepository.getOccurrenceById(id);
 
         if (!occurrence) return;
 
@@ -282,6 +343,59 @@ export const recurrenceService = {
         if (!series || series.status !== "active") return;
 
         await scheduleOccurrenceNotification(series, occurrence);
+    },
+
+    /**
+     * Vuelve a poner una ocurrencia como pendiente.
+     * Si estaba cancelada, elimina su excepción de cancelación.
+     * Si estaba modificada, conserva su nueva fecha y hora.
+     */
+    async reactivateOccurrence(
+        occurrence: RecurrenceOccurrence
+    ): Promise<void> {
+        const currentOccurrence =
+            await occurrenceRepository.getOccurrenceById(occurrence.id);
+
+        if (!currentOccurrence) return;
+
+        const schedule =
+            await recurrenceExceptionService.getEffectiveSchedule(
+                currentOccurrence
+            );
+
+        if (schedule.isCancelled) {
+            await recurrenceExceptionService.restoreCancelledOccurrence(
+                currentOccurrence
+            );
+        }
+
+        await occurrenceRepository.updateOccurrenceStatus(
+            currentOccurrence.id,
+            "pending"
+        );
+
+        const series = await recurrenceRepository.getSeriesById(
+            currentOccurrence.recurrenceId
+        );
+
+        if (!series || series.status !== "active") {
+            await notificationManager.cancelOccurrence(
+                currentOccurrence.id
+            );
+            return;
+        }
+
+        const updatedOccurrence =
+            await occurrenceRepository.getOccurrenceById(
+                currentOccurrence.id
+            );
+
+        if (!updatedOccurrence) return;
+
+        await scheduleOccurrenceNotification(
+            series,
+            updatedOccurrence
+        );
     },
 
     async cancelOccurrence(
