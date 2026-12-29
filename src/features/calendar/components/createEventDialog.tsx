@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import type { CountdownEvent } from "@/features/countdowns/types/event";
+
 import { useEvents } from "@/features/countdowns/context/eventsProvider";
 
 import {
@@ -14,11 +14,15 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-
+import { Select, SelectTrigger, SelectValue, SelectContent } from "@/components/ui/select";
 import {
     EVENT_CATEGORIES,
     type EventCategory,
 } from "@/features/countdowns/types/category";
+
+import { RECURRENCE_TYPE, RecurrenceType } from "@/features/countdowns/types/recurrenceTypes";
+
+import type { IndividualEvent } from "@/features/countdowns/types/event";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,7 +32,6 @@ interface CreateEventDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     initialDate: Date;
-    event?: CountdownEvent | null;
 }
 
 function formatDate(date: Date): string {
@@ -39,15 +42,37 @@ function formatDate(date: Date): string {
     return `${year}-${month}-${day}`;
 }
 
+/*
+<Select
+                        value={theme ?? "system"}
+                        onValueChange={(value) => {
+                            if (value !== null) setTheme(value);
+                        }}
+                    >
+                        <SelectTrigger className="w-30">
+                            <SelectValue placeholder="Tema">
+                                {theme === "light"
+                                    ? "Claro"
+                                    : theme === "dark"
+                                        ? "Oscuro"
+                                        : "Sistema"}
+                            </SelectValue>
+                        </SelectTrigger>
+
+                        <SelectContent>
+                            <SelectItem value="light">Claro</SelectItem>
+                            <SelectItem value="dark">Oscuro</SelectItem>
+                            <SelectItem value="system">Sistema</SelectItem>
+                        </SelectContent>
+                    </Select>
+*/
 export function CreateEventDialog({
     open,
     onOpenChange,
     initialDate,
-    event,
 }: CreateEventDialogProps) {
     const {
         createEvent,
-        updateEvent,
         notificationPermissionStatus,
         retryNotificationPermissions,
     } = useEvents();
@@ -59,17 +84,23 @@ export function CreateEventDialog({
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [category, setCategory] = useState<EventCategory>("other");
+    const [recurrenceType, setRecurrenceType] = useState<RecurrenceType>("unique")
+
+    const completeForm =
+        title.trim().length > 0 &&
+        eventDate.length > 0 &&
+        eventTime.length > 0;
 
     useEffect(() => {
         if (!open) return;
 
-        setTitle(event?.title ?? "");
-        setDescription(event?.description ?? "");
-        setEventDate(event?.eventDate ?? formatDate(initialDate));
-        setEventTime(event?.eventTime ?? "");
-        setCategory(event?.category ?? "other");
+        setTitle("");
+        setDescription("");
+        setEventDate(formatDate(initialDate));
+        setEventTime("");
+        setCategory("other");
         setError(null);
-    }, [open, event, initialDate]);
+    }, [open, initialDate]);
 
     useEffect(() => {
         if (notificationPermissionStatus === null) {
@@ -92,19 +123,18 @@ export function CreateEventDialog({
         setSaving(true);
         setError(null);
 
-        const savedEvent: CountdownEvent = {
-            id: event?.id ?? crypto.randomUUID(),
+        const newEvent: IndividualEvent = {
+            id: crypto.randomUUID(),
             title: title.trim(),
             description: description.trim() || undefined,
             eventDate,
             eventTime,
             category,
+            type: "individual"
         };
 
         try {
-            const success = event
-                ? await updateEvent(savedEvent)
-                : await createEvent(savedEvent);
+            const success = await createEvent(newEvent);
 
             if (success) {
                 onOpenChange(false);
@@ -125,19 +155,15 @@ export function CreateEventDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>
-                        {event ? "Editar evento" : "Crear evento"}
-                    </DialogTitle>
+                    <DialogTitle>Crear evento</DialogTitle>
 
                     <DialogDescription>
-                        {event
-                            ? "Modifica los detalles de tu evento."
-                            : "Introduce los detalles del evento que deseas recordar."}
+                        Introduce los detalles del evento que deseas recordar.
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="space-y-2 ">
+                    <div className="space-y-2">
                         <label htmlFor="event-category" className="text-sm font-medium">
                             Categoría *
                         </label>
@@ -145,10 +171,11 @@ export function CreateEventDialog({
                         <select
                             id="event-category"
                             value={category}
-                            onChange={(e) => setCategory(e.target.value as EventCategory)}
+                            onChange={(e) =>
+                                setCategory(e.target.value as EventCategory)
+                            }
                             required
-                            className="flex h-10 w-full rounded-md border border-input bg-card 
-                            px-3 py-2 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="flex h-10 w-full rounded-md border border-input bg-card px-3 py-2 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {EVENT_CATEGORIES.map((item) => (
                                 <option key={item.id} value={item.id}>
@@ -157,7 +184,8 @@ export function CreateEventDialog({
                             ))}
                         </select>
                     </div>
-                    <div className="space-y-2 ">
+
+                    <div className="space-y-2">
                         <label htmlFor="event-title" className="text-sm font-medium">
                             Nombre del evento *
                         </label>
@@ -169,7 +197,6 @@ export function CreateEventDialog({
                             onChange={(e) => setTitle(e.target.value)}
                             required
                             maxLength={100}
-
                         />
                     </div>
 
@@ -187,7 +214,28 @@ export function CreateEventDialog({
                             maxLength={500}
                         />
                     </div>
+                    <div className="space-y-2">
+                        <label htmlFor="recurrence-type" className="text-sm font-medium">
+                            Tipo de recurrencia *
+                        </label>
 
+                        <select
+                            id="recurrence-type"
+                            value={recurrenceType}
+                            onChange={(e) =>
+                                setRecurrenceType(e.target.value as RecurrenceType)
+                            }
+                            required
+                            className="flex h-10 w-full rounded-md border border-input bg-card px-3 py-2
+                             text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                            {RECURRENCE_TYPE.map((item) => (
+                                <option key={item.id} value={item.id}>
+                                    {item.label_es}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
                             <label htmlFor="event-date" className="text-sm font-medium">
@@ -240,23 +288,27 @@ export function CreateEventDialog({
                         </div>
                     )}
 
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => onOpenChange(false)}
-                            disabled={saving}
-                        >
-                            Cancelar
-                        </Button>
+                    <DialogFooter >
+                        <div className="grid w-full grid-cols-2 gap-3">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="w-full"
+                                onClick={() => onOpenChange(false)}
+                                disabled={saving}
+                            >
+                                Cancelar
+                            </Button>
 
-                        <Button type="submit" disabled={saving}>
-                            {saving
-                                ? "Guardando..."
-                                : event
-                                    ? "Guardar cambios"
-                                    : "Guardar evento"}
-                        </Button>
+                            <Button
+                                type="submit"
+                                className="w-full"
+                                disabled={saving || !completeForm}
+                            >
+                                {saving ? "Guardando..." : "Guardar evento"}
+                            </Button>
+                        </div>
+
                     </DialogFooter>
                 </form>
             </DialogContent>

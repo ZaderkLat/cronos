@@ -9,7 +9,7 @@ import {
 } from "react";
 import { App } from "@capacitor/app";
 import type { ReactNode } from "react";
-import type { CountdownEvent } from "../types/event";
+import type { IndividualEvent } from "../types/event";
 
 import { eventRepository } from "@/lib/database/eventRepository";
 import { notificationManager } from "@/features/notifications/services/notificationManager";
@@ -19,14 +19,14 @@ import type {
 import { notificationPreferences } from "@/features/notifications/services/notificationsPreferences";
 
 interface EventsContextType {
-    events: CountdownEvent[];
+    events: IndividualEvent[];
     eventsLoading: boolean;
     eventsError: string | null;
 
     notificationPermissionStatus: NotificationPermissionStatus | null;
 
-    createEvent: (event: CountdownEvent) => Promise<boolean>;
-    updateEvent: (event: CountdownEvent) => Promise<boolean>;
+    createEvent: (event: IndividualEvent) => Promise<boolean>;
+    updateEvent: (event: IndividualEvent) => Promise<boolean>;
     deleteEvent: (id: string) => Promise<void>;
     rescheduleNotifications: () => Promise<void>;
 
@@ -44,7 +44,7 @@ interface EventsProviderProps {
 }
 
 export function EventsProvider({ children }: EventsProviderProps) {
-    const [events, setEvents] = useState<CountdownEvent[]>([]);
+    const [events, setEvents] = useState<IndividualEvent[]>([]);
     const [eventsLoading, setEventsLoading] = useState(true);
     const [eventsError, setEventsError] = useState<string | null>(null);
     const hasAttemptedInitialPermissionRequest = useRef(false);
@@ -75,7 +75,7 @@ export function EventsProvider({ children }: EventsProviderProps) {
     }, []);
 
     async function scheduleNotification(
-        event: CountdownEvent
+        event: IndividualEvent
     ): Promise<NotificationPermissionStatus | null> {
         try {
             const reminderMinutes =
@@ -190,7 +190,7 @@ export function EventsProvider({ children }: EventsProviderProps) {
         };
     }, []);
 
-    async function createEvent(event: CountdownEvent): Promise<boolean> {
+    async function createEvent(event: IndividualEvent): Promise<boolean> {
         const status = await notificationManager.retryPermissions();
 
         if (status !== "granted") {
@@ -209,7 +209,7 @@ export function EventsProvider({ children }: EventsProviderProps) {
         return true;
     }
 
-    async function updateEvent(event: CountdownEvent): Promise<boolean> {
+    async function updateEvent(event: IndividualEvent): Promise<boolean> {
         const status = await notificationManager.retryPermissions();
 
         if (status !== "granted") {

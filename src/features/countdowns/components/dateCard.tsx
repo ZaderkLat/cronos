@@ -28,7 +28,7 @@ import {
     Shapes,
     type LucideIcon,
 } from "lucide-react";
-import type { CountdownEvent } from "../types/event";
+import type { IndividualEvent } from "../types/event";
 import { CountdownTimer } from "./countdownTimer";
 import { Button } from "@/components/ui/button";
 
@@ -51,9 +51,9 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
     other: Shapes,
 };
 interface DateCardProps {
-    event: CountdownEvent;
-    onEdit: (event: CountdownEvent) => void;
-    onDelete: (event: CountdownEvent) => void;
+    event: IndividualEvent;
+    onEdit: (event: IndividualEvent) => void;
+    onDelete: (event: IndividualEvent) => void;
 }
 
 export function DateCard({

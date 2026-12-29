@@ -12,7 +12,7 @@ import {
     ListFilter,
 } from "lucide-react";
 
-import type { CountdownEvent } from "../types/event";
+import type { IndividualEvent } from "../types/event";
 import {
     useEventFilters,
     type EventStatus,
@@ -23,7 +23,7 @@ import { EVENT_CATEGORIES } from "../types/category";
 import { DateCard } from "./dateCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEvents } from "@/features/countdowns/context/eventsProvider";
-import { CreateEventDialog } from "@/components/shared/createEventDialog";
+import { EditEventDialog } from "@/components/shared/editEventDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -57,7 +57,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 interface DateCardListProps {
-    events: CountdownEvent[];
+    events: IndividualEvent[];
     eventsLoading?: boolean;
     eventsError?: string | null;
 }
@@ -85,16 +85,16 @@ export function DateCardList({
     } = useEventFilters({ events });
 
     const [editingEvent, setEditingEvent] =
-        useState<CountdownEvent | null>(null);
+        useState<IndividualEvent | null>(null);
 
     const [deletingEvent, setDeletingEvent] =
-        useState<CountdownEvent | null>(null);
+        useState<IndividualEvent | null>(null);
 
     const [dialogOpen, setDialogOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState<string | null>(null);
 
-    function handleEdit(event: CountdownEvent) {
+    function handleEdit(event: IndividualEvent) {
         setEditingEvent(event);
         setDialogOpen(true);
     }
@@ -169,7 +169,7 @@ export function DateCardList({
     const hasFiltersToClear =
         hasActiveFilters || sort !== "date-asc";
 
-    function renderEventGrid(items: CountdownEvent[]) {
+    function renderEventGrid(items: IndividualEvent[]) {
         return (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {items.map((event) => (
@@ -464,16 +464,13 @@ export function DateCardList({
             </div>
 
             {/* Diálogo de edición */}
-            <CreateEventDialog
-                open={dialogOpen}
-                onOpenChange={handleDialogChange}
-                initialDate={
-                    editingEvent
-                        ? new Date(`${editingEvent.eventDate}T00:00:00`)
-                        : new Date()
-                }
-                event={editingEvent}
-            />
+            {editingEvent && (
+                <EditEventDialog
+                    open={dialogOpen}
+                    onOpenChange={handleDialogChange}
+                    event={editingEvent}
+                />
+            )}
 
             {/* Confirmación de eliminación */}
             <AlertDialog

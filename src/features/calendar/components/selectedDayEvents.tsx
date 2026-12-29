@@ -8,16 +8,16 @@ import {
     Trash2,
 } from "lucide-react";
 
-import type { CountdownEvent } from "@/features/countdowns/types/event";
+import type { IndividualEvent } from "@/features/countdowns/types/event";
 import { EVENT_CATEGORIES } from "@/features/countdowns/types/category";
 import { formatEventTime, formatSelectedDate } from "../utils/calendar";
 import { Button } from "@/components/ui/button";
 
 interface SelectedDayEventsProps {
     date: Date;
-    events: CountdownEvent[];
-    onEdit: (event: CountdownEvent) => void;
-    onDelete: (event: CountdownEvent) => void;
+    events: IndividualEvent[];
+    onEdit: (event: IndividualEvent) => void;
+    onDelete: (event: IndividualEvent) => void;
 }
 
 export function SelectedDayEvents({

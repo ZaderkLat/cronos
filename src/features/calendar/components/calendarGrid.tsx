@@ -1,5 +1,5 @@
 
-import type { CountdownEvent } from "@/features/countdowns/types/event";
+import type { IndividualEvent } from "@/features/countdowns/types/event";
 import { getDateKey } from "../utils/calendar";
 import { EVENT_CATEGORIES } from "@/features/countdowns/types/category";
 interface CalendarGridProps {
@@ -7,7 +7,7 @@ interface CalendarGridProps {
     currentMonth: number;
     selectedDate: Date;
     today: Date;
-    events: CountdownEvent[];
+    events: IndividualEvent[];
     onSelectDate: (date: Date) => void;
 }
 

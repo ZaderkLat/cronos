@@ -2,7 +2,7 @@
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 
-import type { CountdownEvent } from "@/features/countdowns/types/event";
+import type { IndividualEvent } from "@/features/countdowns/types/event";
 import {
     calculateNotificationDate,
     getEventDate,
@@ -115,7 +115,7 @@ export const notificationManager = {
         return this.requestPermissions();
     },
     async scheduleEvent(
-        event: CountdownEvent,
+        event: IndividualEvent,
         reminderMinutes: number
     ): Promise<NotificationPermissionStatus> {
         if (!Capacitor.isNativePlatform()) {

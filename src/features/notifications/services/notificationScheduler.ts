@@ -1,5 +1,5 @@
 
-import type { CountdownEvent } from "@/features/countdowns/types/event";
+import type { IndividualEvent } from "@/features/countdowns/types/event";
 
 /**
  * Calcula cuándo debe mostrarse la notificación de un evento.
@@ -10,7 +10,7 @@ import type { CountdownEvent } from "@/features/countdowns/types/event";
  * - Si falta exactamente la anticipación, avisa inmediatamente.
  * - Si el evento ya ocurrió, no programa ninguna notificación.
  */
-export function getEventDate(event: CountdownEvent): Date | null {
+export function getEventDate(event: IndividualEvent): Date | null {
     const [year, month, day] = event.eventDate.split("-").map(Number);
     const [hours, minutes] = event.eventTime.split(":").map(Number);
 
@@ -48,7 +48,7 @@ export function getEventDate(event: CountdownEvent): Date | null {
  * Calcula la fecha de la notificación de anticipación.
  */
 export function calculateNotificationDate(
-    event: CountdownEvent,
+    event: IndividualEvent,
     reminderMinutes: number,
     now: Date = new Date()
 ): Date | null {

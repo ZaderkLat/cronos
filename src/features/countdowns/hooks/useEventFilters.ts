@@ -2,7 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { CountdownEvent } from "../types/event";
+import type { IndividualEvent } from "../types/event";
 
 export type EventStatus = "all" | "upcoming" | "completed";
 
@@ -12,10 +12,10 @@ export type EventSort =
     | "name-asc";
 
 interface UseEventFiltersProps {
-    events: CountdownEvent[];
+    events: IndividualEvent[];
 }
 
-function getEventTimestamp(event: CountdownEvent): number {
+function getEventTimestamp(event: IndividualEvent): number {
     return new Date(
         `${event.eventDate}T${event.eventTime}:00`
     ).getTime();
@@ -54,7 +54,7 @@ export function useEventFilters({ events }: UseEventFiltersProps) {
         );
 
         function sortEvents(
-            items: CountdownEvent[],
+            items: IndividualEvent[],
             reverseDate: boolean
         ) {
             return [...items].sort((a, b) => {

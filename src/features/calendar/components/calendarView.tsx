@@ -2,14 +2,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { CountdownEvent } from "@/features/countdowns/types/event";
+import type { IndividualEvent, RecurrenceEvent } from "@/features/countdowns/types/event";
 
 import { CalendarHeader } from "./calendarHeader";
 import { CalendarGrid } from "./calendarGrid";
 import { SelectedDayEvents } from "./selectedDayEvents";
 import { getCalendarDays } from "../utils/calendar";
 import { Button } from "@/components/ui/button";
-import { CreateEventDialog } from "@/components/shared/createEventDialog";
+import { CreateEventDialog } from "@/features/calendar/components/createEventDialog";
 import { useEvents } from "@/features/countdowns/context/eventsProvider";
 import {
     AlertDialog,
@@ -20,6 +20,11 @@ import {
     AlertDialogFooter,
     AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
+import { EditEventDialog } from "@/components/shared/editEventDialog";
+
+
+type CalendarViewMode = "normal" | "recurrence";
+
 
 export function CalendarView() {
     const [today, setToday] = useState<Date | null>(null);
@@ -34,11 +39,15 @@ export function CalendarView() {
         notificationPermissionStatus,
         retryNotificationPermissions,
     } = useEvents();
-    const [editingEvent, setEditingEvent] = useState<CountdownEvent | null>(null);
+
+
+    const [editingEvent, setEditingEvent] = useState<IndividualEvent | null>(null);
     const [dialogOpen, setDialogOpen] = useState(false);
 
-    const [deletingEvent, setDeletingEvent] = useState<CountdownEvent | null>(null);
+    const [deletingEvent, setDeletingEvent] = useState<IndividualEvent | null>(null);
     const [deleting, setDeleting] = useState(false);
+
+    const [viewMode, setViewMode] = useState<CalendarViewMode>("normal");
     // Inicializar las fechas en el navegador.
     useEffect(() => {
         const now = new Date();
@@ -204,12 +213,19 @@ export function CalendarView() {
                     onDelete={(event) => setDeletingEvent(event)}
                 />
             </div>
-            <CreateEventDialog
-                open={dialogOpen}
-                onOpenChange={setDialogOpen}
-                initialDate={selectedDate}
-                event={editingEvent}
-            />
+            {editingEvent ? (
+                <EditEventDialog
+                    open={dialogOpen}
+                    onOpenChange={setDialogOpen}
+                    event={editingEvent}
+                />
+            ) : (
+                <CreateEventDialog
+                    open={dialogOpen}
+                    onOpenChange={setDialogOpen}
+                    initialDate={selectedDate}
+                />
+            )}
 
 
             <AlertDialog

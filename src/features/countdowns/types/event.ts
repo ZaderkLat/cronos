@@ -1,11 +1,18 @@
-
 import type { EventCategory } from "./category";
-
-export interface CountdownEvent {
+import type { EventType } from "./recurrenceTypes";
+interface BaseEvent {
     id: string;
     title: string;
     description?: string;
-    eventDate: string; // YYYY-MM-DD
-    eventTime: string; // HH:mm
     category: EventCategory;
+}
+
+export interface IndividualEvent extends BaseEvent {
+    type: "individual";
+    eventDate: string;
+    eventTime: string;
+}
+
+export interface RecurrenceEvent extends BaseEvent {
+    type: "recurrence";
 }
