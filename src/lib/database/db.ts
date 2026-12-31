@@ -3,11 +3,15 @@ import type {
     IndividualEvent,
     RecurrenceEvent,
 } from "@/features/countdowns/types/event";
+import type { RecurrencesSettings } from "@/features/countdowns/types/recurrenceSettings";
+import type { Occurrences } from "@/features/countdowns/types/ocurrences";
 
 type StoredEvent = IndividualEvent | RecurrenceEvent;
 
 class CronosDatabase extends Dexie {
     events!: EntityTable<StoredEvent, "id">;
+    recurrencesSettings!: EntityTable<RecurrencesSettings, "recurrenceId">;
+    ocurrences!: EntityTable<Occurrences, "occurrenceId">;
 
     constructor() {
         super("CronosDatabase");
@@ -51,6 +55,21 @@ class CronosDatabase extends Dexie {
                     }
                 });
             });
+
+
+        this.version(5)
+            .stores({
+                events: "id, title, eventDate, category, type",
+                recurrencesSettings: "recurrenceId, eventId, recurrenceType",
+                ocurrences: "occurrenceId, eventId, status, [eventId+originalDate]"
+            })
+
+
+        this.version(6).stores({
+            events: "id, title, eventDate, category, type",
+            recurrencesSettings: "recurrenceId, eventId, recurrenceType",
+            ocurrences: "occurrenceId, eventId, status",
+        });
     }
 }
 

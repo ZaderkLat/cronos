@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { IndividualEvent, RecurrenceEvent } from "@/features/countdowns/types/event";
-
+import { getDateKey } from "../utils/calendar";
 import { CalendarHeader } from "./calendarHeader";
 import { CalendarGrid } from "./calendarGrid";
 import { SelectedDayEvents } from "./selectedDayEvents";
@@ -22,8 +22,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { EditEventDialog } from "@/components/shared/editEventDialog";
 
-
-type CalendarViewMode = "normal" | "recurrence";
 
 
 export function CalendarView() {
@@ -47,7 +45,6 @@ export function CalendarView() {
     const [deletingEvent, setDeletingEvent] = useState<IndividualEvent | null>(null);
     const [deleting, setDeleting] = useState(false);
 
-    const [viewMode, setViewMode] = useState<CalendarViewMode>("normal");
     // Inicializar las fechas en el navegador.
     useEffect(() => {
         const now = new Date();
@@ -145,74 +142,86 @@ export function CalendarView() {
         }
     }
 
+
     return (
-        <div className="flex flex-1 min-h-0  flex-col gap-4 ">
-            <div className="flex flex-row w-full justify-between items-center gap-4">
-                <h1 className="shrink-0 text-2xl font-bold">
-                    Calendario
-                </h1>
+        <>
 
-                {notificationPermissionStatus ? (
-                    <Button
-                        variant="default"
-                        className="w-fit"
-                        onClick={retryNotificationPermissions}
-                    >
-                        {notificationPermissionStatus === "exact-alarm-denied"
-                            ? "Activar alarmas y recordatorios"
-                            : "Activar notificaciones"}
-                    </Button>
-                ) : (
-                    <Button
-                        variant="default"
-                        className="w-fit"
-                        onClick={() => {
-                            setEditingEvent(null);
-                            setDialogOpen(true);
-                        }}
-                    >
-                        Crear evento
-                    </Button>
-                )}
+
+            <div className="flex flex-1 min-h-0 flex-col gap-4">
+                <div className="flex flex-1 min-h-0  flex-col gap-4 ">
+                    <div className="flex flex-row w-full justify-between items-center gap-4">
+                        <h1 className="shrink-0 text-2xl font-bold">
+                            Calendario
+                        </h1>
+
+                        {notificationPermissionStatus ? (
+                            <Button
+                                variant="default"
+                                className="w-fit"
+                                onClick={retryNotificationPermissions}
+                            >
+                                {notificationPermissionStatus === "exact-alarm-denied"
+                                    ? "Activar alarmas y recordatorios"
+                                    : "Activar notificaciones"}
+                            </Button>
+                        ) : (
+                            <Button
+                                variant="default"
+                                className="w-fit"
+                                disabled={getDateKey(today) > getDateKey(selectedDate)}
+                                onClick={() => {
+                                    setEditingEvent(null);
+                                    setDialogOpen(true);
+                                }}
+                            >
+                                Crear evento
+                            </Button>
+                        )}
+                    </div>
+
+                    {eventsError && (
+                        <p className="text-sm text-destructive">
+                            {eventsError}
+                        </p>
+                    )}
+
+                    {/* Calendario */}
+                    <div className="shrink-0 rounded-xl border border-border bg-card p-4 space-y-4 lg:pt-2 lg:pb-2">
+                        <CalendarHeader
+                            currentMonth={currentMonth}
+                            onPreviousMonth={previousMonth}
+                            onNextMonth={nextMonth}
+                            onToday={goToToday}
+                        />
+
+                        <CalendarGrid
+                            days={days}
+                            currentMonth={currentMonth.getMonth()}
+                            selectedDate={selectedDate}
+                            today={today}
+                            events={events}
+                            onSelectDate={selectDate}
+                        />
+                    </div>
+
+                    {/* Eventos con scroll */}
+                    <div className="flex-1 min-h-0 overflow-y-auto">
+                        <SelectedDayEvents
+                            date={selectedDate}
+                            events={events}
+                            onEdit={(event) => {
+                                setEditingEvent(event);
+                                setDialogOpen(true);
+                            }}
+                            onDelete={(event) => setDeletingEvent(event)}
+                        />
+                    </div>
+
+                </div>
+
             </div>
 
-            {eventsError && (
-                <p className="text-sm text-destructive">
-                    {eventsError}
-                </p>
-            )}
 
-            {/* Calendario */}
-            <div className="shrink-0 rounded-xl border border-border bg-card p-4 space-y-4 lg:pt-2 lg:pb-2">
-                <CalendarHeader
-                    currentMonth={currentMonth}
-                    onPreviousMonth={previousMonth}
-                    onNextMonth={nextMonth}
-                    onToday={goToToday}
-                />
-
-                <CalendarGrid
-                    days={days}
-                    currentMonth={currentMonth.getMonth()}
-                    selectedDate={selectedDate}
-                    today={today}
-                    events={events}
-                    onSelectDate={selectDate}
-                />
-            </div>
-
-            {/* Eventos con scroll */}
-            <div className="flex-1 min-h-0 overflow-y-auto">
-                <SelectedDayEvents
-                    date={selectedDate}
-                    events={events}
-                    onEdit={(event) => {
-                        setEditingEvent(event);
-                        setDialogOpen(true);
-                    }}
-                    onDelete={(event) => setDeletingEvent(event)}
-                />
-            </div>
             {editingEvent ? (
                 <EditEventDialog
                     open={dialogOpen}
@@ -227,7 +236,7 @@ export function CalendarView() {
                 />
             )}
 
-
+            {/* Conserva aquí tu AlertDialog actual */}
             <AlertDialog
                 open={!!deletingEvent}
                 onOpenChange={(open) => {
@@ -266,7 +275,7 @@ export function CalendarView() {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
+        </>
 
-        </div>
     );
 }

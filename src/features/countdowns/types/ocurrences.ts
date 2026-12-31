@@ -1,9 +1,15 @@
 import type { Status } from "./recurrenceTypes";
-export interface ocurrence {
-    ocurrenceId: string
+
+export interface Occurrences {
+    occurrenceId: string;
     eventId: string;
-    eventDate: string; // YYYY-MM-DD
-    eventTime: string; // HH:mm
-    details: string;
+
+    originalDate: string;
+    originalTime: string;
+
+    eventDate: string;
+    eventTime: string;
+
+    details?: string;
     status: Status;
 }

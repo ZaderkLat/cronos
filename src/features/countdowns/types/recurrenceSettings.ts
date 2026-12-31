@@ -1,7 +1,7 @@
 import type { RecurrenceType, RecurrenceIntervalUnit } from "./recurrenceTypes";
 
-export interface RecurrenceSettings {
-    RecurrenceId: string;
+export interface RecurrencesSettings {
+    recurrenceId: string;
     eventId: string;
     recurrenceType: RecurrenceType;
 
@@ -9,7 +9,7 @@ export interface RecurrenceSettings {
         value: number;
         unit: RecurrenceIntervalUnit;
     };
-
+    startDate?: string;
     endDate?: string;
     selectedDates?: string[];
 }

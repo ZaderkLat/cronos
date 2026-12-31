@@ -2,13 +2,21 @@
 import type { IndividualEvent } from "@/features/countdowns/types/event";
 import { getDateKey } from "../utils/calendar";
 import { EVENT_CATEGORIES } from "@/features/countdowns/types/category";
+type CalendarSelectionMode = "range" | "selected-dates";
+
 interface CalendarGridProps {
+    // Props actuales
     days: Date[];
     currentMonth: number;
     selectedDate: Date;
     today: Date;
     events: IndividualEvent[];
     onSelectDate: (date: Date) => void;
+
+    // Nuevas props opcionales
+    selectionMode?: CalendarSelectionMode;
+    selectedDates?: string[];
+    onToggleDate?: (date: Date) => void;
 }
 
 const weekdays = ["L", "M", "X", "J", "V", "S", "D"];
@@ -27,6 +35,9 @@ export function CalendarGrid({
     today,
     events,
     onSelectDate,
+    selectionMode,
+    selectedDates,
+    onToggleDate,
 }: CalendarGridProps) {
     const eventDates = new Set(
         events.map((event) => event.eventDate)
@@ -48,8 +59,12 @@ export function CalendarGrid({
             <div className="grid grid-cols-7 gap-y-2">
                 {days.map((day) => {
                     const dateKey = getDateKey(day);
+
+
                     const isSelected =
-                        dateKey === getDateKey(selectedDate);
+                        selectionMode === "selected-dates" || selectionMode === "range"
+                            ? selectedDates?.includes(dateKey) ?? false
+                            : dateKey === getDateKey(selectedDate);
 
                     const isToday =
                         dateKey === getDateKey(today);
@@ -66,7 +81,19 @@ export function CalendarGrid({
                     return (
                         <button
                             key={dateKey}
-                            onClick={() => onSelectDate(day)}
+                            onClick={() => {
+                                if (selectionMode === "selected-dates") {
+                                    onToggleDate?.(day);
+                                    return;
+                                }
+
+                                if (selectionMode === "range") {
+                                    onToggleDate?.(day);
+                                    return;
+                                }
+
+                                onSelectDate(day);
+                            }}
                             aria-label={`${day.getDate()} de ${day.toLocaleString("es-CR", { month: "long" })}`}
                             aria-pressed={isSelected}
                             className="flex flex-col items-center gap-1 py-1"

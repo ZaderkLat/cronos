@@ -1,5 +1,6 @@
 import type { EventCategory } from "./category";
 import type { EventType } from "./recurrenceTypes";
+
 interface BaseEvent {
     id: string;
     title: string;
